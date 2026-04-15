@@ -1,0 +1,39 @@
+# Yosys Synthesis Script for ibex_core on ASAP7 (SLVT TT corner)
+# Shared by asap7/ and asap7_bspdn/ flows.
+# Expects sv2v-converted Verilog at results/ibex_sv2v.v
+# Run with: yosys -s ../asap7_common/run_yosys.ys -l results/yosys.log
+
+# Read liberty files for technology mapping (decompressed by 'make libs')
+read_liberty libs/asap7sc7p5t_AO_SLVT_TT_nldm_211120.lib
+read_liberty libs/asap7sc7p5t_OA_SLVT_TT_nldm_211120.lib
+read_liberty libs/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib
+read_liberty libs/asap7sc7p5t_INVBUF_SLVT_TT_nldm_220122.lib
+read_liberty -ignore_miss_func libs/asap7sc7p5t_SEQ_SLVT_TT_nldm_220123.lib
+
+# Read sv2v-converted RTL (plain Verilog) + clock gating cell
+read_verilog results/ibex_sv2v.v
+read_verilog ../asap7_common/prim_clock_gating_asap7.v
+
+# Elaborate and synthesize
+hierarchy -check -top ibex_core
+synth -flatten -top ibex_core
+
+# Map flip-flops to library cells
+dfflibmap -liberty libs/asap7sc7p5t_SEQ_SLVT_TT_nldm_220123.lib
+
+# Technology mapping (all combinational cell libraries)
+abc -liberty libs/asap7sc7p5t_AO_SLVT_TT_nldm_211120.lib \
+    -liberty libs/asap7sc7p5t_OA_SLVT_TT_nldm_211120.lib \
+    -liberty libs/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib \
+    -liberty libs/asap7sc7p5t_INVBUF_SLVT_TT_nldm_220122.lib
+
+# Clean up
+clean -purge
+opt_clean
+
+# Reports
+tee -o results/reports/synth_stat.rpt stat -liberty libs/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib
+tee -o results/reports/synth_check.rpt check
+
+# Write gate-level netlist
+write_verilog -noattr -noexpr -nohex -nodec results/ibex_core_synth.v

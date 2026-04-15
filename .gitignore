@@ -1,0 +1,21 @@
+# Ignore generated files
+results/
+timingReports/
+libs/
+genus.*
+innovus.*
+.cadence/
+*.log
+*.logv
+*.cmd
+fv/
+DBS/
+.stylus*/
+.libxp_compat/
+*temp*
+*.rpt
+*.rpt.old
+.metrics
+.Genus*
+*.lef
+*.timing*
