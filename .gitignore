@@ -19,3 +19,4 @@ DBS/
 .Genus*
 *.lef
 *.timing*
+__pycache__
